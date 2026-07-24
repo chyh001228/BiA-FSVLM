@@ -1,12 +1,12 @@
-## BiA-FSVLM: Gain-Guided Bidirectional Alignment Enhanced Vision-Language Model for Remote Sensing Farmland Segmentation
+## BiAE-VLM: Gain-Guided Bidirectional Alignment Enhanced Vision-Language Model for Remote Sensing Farmland Segmentation
 
-This repository contains the reference implementation of **BiA-FSVLM**, submitted to an IEEE journal special issue (paper currently under anonymous review). BiA-FSVLM extends [FSVLM](https://github.com/WithoutOcean/FSVLM-A-Vision-Language-Model-for-Remote-Sensing-Farmland-Segmentation) with a **gain-guided bidirectional alignment** mechanism that lets SAM image embeddings and segmentation-prompt embeddings explicitly condition each other *before* mask decoding, instead of only combining them implicitly inside a single `[SEG]` token.
+This repository contains the reference implementation of **BiAE-VLM**, submitted to an IEEE journal special issue (paper currently under anonymous review). BiAE-VLM extends [FSVLM](https://github.com/WithoutOcean/FSVLM-A-Vision-Language-Model-for-Remote-Sensing-Farmland-Segmentation) with a **gain-guided bidirectional alignment** mechanism that lets SAM image embeddings and segmentation-prompt embeddings explicitly condition each other *before* mask decoding, instead of only combining them implicitly inside a single `[SEG]` token.
 
 > This repository is anonymized for double-blind review. Author names, the paper link, and the citation entry will be added after the review process concludes.
 
 ### Abstract
 
-Accurate segmentation of farmland parcels is an important basis for agricultural remote sensing monitoring, crop mapping, yield estimation and land resource management. Existing vision-language segmentation methods such as FSVLM combine a multimodal large language model with a segmentation model to achieve text-guided farmland extraction, but remote sensing farmland images generally have irregular plot shapes, fuzzy boundaries, broken distribution, and mixed backgrounds (grassland, bare soil, water bodies, buildings), which makes it difficult to establish fine-grained correspondence between linguistic cues and local image regions. BiA-FSVLM moves cross-modal interaction from the final mask-decoding stage into the pre-decoding feature space: lightweight **VisualFeatureRefiner** and **PromptRefiner** modules refine the SAM image embedding and the `[SEG]` prompt embedding respectively, each estimating a proxy gain from feature stability, energy consistency, and residual magnitude. The core **BiAlign** (BidirectionalSAMTextAligner) module then uses these gains to gate image-to-prompt and prompt-to-image correction: a branch with non-positive estimated gain is closed, and an active branch is applied with a norm-limited residual update, so unreliable refinements cannot over-perturb the frozen SAM feature space.
+Accurate segmentation of farmland parcels is an important basis for agricultural remote sensing monitoring, crop mapping, yield estimation and land resource management. Existing vision-language segmentation methods such as FSVLM combine a multimodal large language model with a segmentation model to achieve text-guided farmland extraction, but remote sensing farmland images generally have irregular plot shapes, fuzzy boundaries, broken distribution, and mixed backgrounds (grassland, bare soil, water bodies, buildings), which makes it difficult to establish fine-grained correspondence between linguistic cues and local image regions. BiAE-VLM moves cross-modal interaction from the final mask-decoding stage into the pre-decoding feature space: lightweight **VisualFeatureRefiner** and **PromptRefiner** modules refine the SAM image embedding and the `[SEG]` prompt embedding respectively, each estimating a proxy gain from feature stability, energy consistency, and residual magnitude. The core **BiAlign** (BidirectionalSAMTextAligner) module then uses these gains to gate image-to-prompt and prompt-to-image correction: a branch with non-positive estimated gain is closed, and an active branch is applied with a norm-limited residual update, so unreliable refinements cannot over-perturb the frozen SAM feature space.
 
 ### Method overview
 
@@ -30,7 +30,7 @@ All three modules are always active in this repository — this is the single "f
 
 | Model | mAcc | mIoU | mDice | mRecall |
 |---|---|---|---|---|
-| **BiA-FSVLM (this repo)** | 88.07 | 79.64 | **89.24** | **90.03** |
+| **BiAE-VLM (this repo)** | 88.07 | 79.64 | **89.24** | **90.03** |
 | MaskFormer | 87.84 | **80.04** | 87.39 | 87.83 |
 | SegNeXt | 86.82 | 78.95 | 86.68 | 86.82 |
 | Deeplabv3+ | 86.62 | 77.25 | 86.64 | 86.60 |
@@ -39,7 +39,7 @@ All three modules are always active in this repository — this is the single "f
 | FarmSeg_VLM | 87.53 | 76.05 | 86.34 | 86.71 |
 | FSVLM | 81.22 | 63.03 | 78.44 | 81.47 |
 
-BiA-FSVLM is not the top method on mIoU/mAcc (MaskFormer and UGFF-VLM are each slightly ahead), but obtains the best mDice and mRecall among all compared models, and improves mIoU over the original FSVLM baseline by +16.61 points. See the paper for the full module-level and BiAlign-internal ablations, regional analysis, and efficiency comparison.
+BiAE-VLM is not the top method on mIoU/mAcc (MaskFormer and UGFF-VLM are each slightly ahead), but obtains the best mDice and mRecall among all compared models, and improves mIoU over the original FSVLM baseline by +16.61 points. See the paper for the full module-level and BiAlign-internal ablations, regional analysis, and efficiency comparison.
 
 ## Installation
 
@@ -104,7 +104,7 @@ cd -
 python merge_lora_weights_and_save_hf_model.py \
   --version liuhaotian/llava-v1.5-7b \
   --weight ./runs/bia_fsvlm_full/pytorch_model.bin \
-  --save_path ./BiA-FSVLM_model
+  --save_path ./BiAE-VLM_model
 ```
 Pass the same `--bidir_num_queries` / `--bidir_num_heads` / `--bidir_dropout` / LoRA arguments used during training if you changed them from the defaults, or the merged state dict's keys won't line up.
 
@@ -143,8 +143,8 @@ This repository intentionally ships only the final model and the scripts needed 
 The paper is currently under anonymous review; a full citation (with the DOI/arXiv link) will be added here once it is public. If you use this code before then, please cite it as:
 
 ```
-@misc{bia-fsvlm,
-  title  = {BiA-FSVLM: Gain-Guided Bidirectional Alignment Enhanced Vision-Language Model for Remote Sensing Farmland Segmentation},
+@misc{BiAE-VLM,
+  title  = {BiAE-VLM: Gain-Guided Bidirectional Alignment Enhanced Vision-Language Model for Remote Sensing Farmland Segmentation},
   note   = {Under anonymous review},
   year   = {2026}
 }
